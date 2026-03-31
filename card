@@ -1,0 +1,165 @@
+# MetroKart Simulyatoru
+
+PIN_KOD = "1234"
+MAX_CEHD = 3
+
+balans = 0.0
+borc = 0.0
+gunluk_limit = 100
+gunluk_artirim = 0.0
+
+gedis_sayi = 0
+umumi_odeme = 0.0
+umumi_endirim = 0.0
+
+emeliyyatlar = []
+
+rejim = "normal"  # normal, telebe, pensiyaci
+
+
+# PIN yoxlama
+cehd = 0
+while cehd < MAX_CEHD:
+    pin = input("PIN daxil edin: ")
+    if pin == PIN_KOD:
+        print("Giriş uğurludur!\n")
+        break
+    else:
+        cehd += 1
+        print("Yanlış PIN!")
+
+if cehd == MAX_CEHD:
+    print("3 dəfə səhv daxil etdiniz. Proqram dayandı.")
+    exit()
+
+
+# Əsas menyu
+while True:
+    print("\n--- MENYU ---")
+    print("1) Balansı göstər")
+    print("2) Balans artır")
+    print("3) Gediş et")
+    print("4) Son əməliyyatlar")
+    print("5) Günlük statistika")
+    print("6) Parametrlər")
+    print("0) Çıxış")
+
+    secim = input("Seçim edin: ")
+
+    if secim == "1":
+        print(f"Balans: {balans:.2f} AZN | Borc: {borc:.2f} AZN")
+
+    elif secim == "2":
+        try:
+            mebleg = float(input("Məbləğ daxil edin: "))
+            if mebleg <= 0:
+                print("Yalnız müsbət məbləğ!")
+                continue
+
+            if gunluk_artirim + mebleg > gunluk_limit:
+                print("Günlük limit keçildi!")
+                continue
+
+            # əvvəl borc silinir
+            if borc > 0:
+                if mebleg >= borc:
+                    mebleg -= borc
+                    borc = 0
+                else:
+                    borc -= mebleg
+                    mebleg = 0
+
+            balans += mebleg
+            gunluk_artirim += mebleg
+
+            emeliyyatlar.append(("Artırma", mebleg, 0, balans))
+
+            print("Balans artırıldı!")
+
+        except:
+            print("Yanlış giriş!")
+
+    elif secim == "3":
+        qiymet = 0.40
+        endirim = 0
+
+        if rejim == "telebe":
+            qiymet = 0.20
+        elif rejim == "pensiyaci":
+            qiymet = 0.15
+        else:
+            if gedis_sayi == 0:
+                qiymet = 0.40
+            elif 1 <= gedis_sayi <= 3:
+                qiymet = 0.36
+                endirim = 0.04
+            else:
+                qiymet = 0.30
+                endirim = 0.10
+
+        if balans >= qiymet:
+            balans -= qiymet
+        elif 0.30 <= balans < 0.40:
+            print("Təcili keçid istifadə edildi!")
+            balans -= 0.30
+            borc += 0.10
+        else:
+            print("Balans kifayət deyil!")
+            continue
+
+        gedis_sayi += 1
+        umumi_odeme += qiymet
+        umumi_endirim += endirim
+
+        emeliyyatlar.append(("Gediş", qiymet, endirim, balans))
+
+        print("Keçid uğurlu!")
+
+    elif secim == "4":
+        try:
+            n = int(input("Neçə əməliyyat göstərilsin?: "))
+            for e in emeliyyatlar[-n:]:
+                print(f"{e[0]} | Məbləğ: {e[1]} | Endirim: {e[2]} | Balans: {e[3]:.2f}")
+        except:
+            print("Yanlış giriş!")
+
+    elif secim == "5":
+        print(f"Gediş sayı: {gedis_sayi}")
+        print(f"Ümumi ödəniş: {umumi_odeme:.2f}")
+        print(f"Endirim cəmi: {umumi_endirim:.2f}")
+        print(f"Günlük artırılan: {gunluk_artirim:.2f}")
+
+    elif secim == "6":
+        print("1) Limit dəyiş")
+        print("2) Rejim seç")
+
+        alt = input("Seçim: ")
+
+        if alt == "1":
+            try:
+                gunluk_limit = float(input("Yeni limit: "))
+            except:
+                print("Yanlış!")
+
+        elif alt == "2":
+            print("1) Normal")
+            print("2) Tələbə")
+            print("3) Pensiyaçı")
+
+            r = input("Seç: ")
+
+            if r == "1":
+                rejim = "normal"
+            elif r == "2":
+                rejim = "telebe"
+            elif r == "3":
+                rejim = "pensiyaci"
+            else:
+                print("Yanlış seçim!")
+
+    elif secim == "0":
+        print("Proqram bitdi.")
+        break
+
+    else:
+        print("Yanlış seçim!")
